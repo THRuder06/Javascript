@@ -1,4 +1,4 @@
-// ДОБАВЛЕНИЕ ДОПОЛНИТЕЛЬНЫХ КОМНАТ.
+// Добавление новой комнаты с полями для ввода размеров и кнопкой удаления
 const addAreaBtn = document.querySelector('.add-area');
 const roomsWrapper = document.querySelector('.rooms-wrapper');
 addAreaBtn.onclick = () => {
@@ -51,7 +51,7 @@ addAreaBtn.onclick = () => {
       delButton.parentElement.remove();
     });
   };
-  const resetButton = document.querySelector('.reset-button');
+  const resetButton = document.querySelector('.reset-button');// Сброс всех введенных данных и очистка интерфейса
   resetButton.onclick = () => {
     roomsWrapper.innerHTML = '';
     areaDisplay.innerHTML = '';
@@ -62,7 +62,7 @@ addAreaBtn.onclick = () => {
 
 // РАСЧЕТЫ.
 
-//Константы.
+// Определение размеров доступных материалов и их веса
 const sizes = { // Размеры материаолов в виде - Длина x Ширина x Высота.
     "1": [
       [600, 200, 200],
@@ -127,6 +127,50 @@ const weight = {
     ]
 };
 
+const materialSizes = {
+  "Газоблок": {
+    sizes: [
+      [0.6, 0.2, 0.2],
+      [0.6, 0.3, 0.2],
+      [0.6, 0.4, 0.2]
+    ],
+    prices: [520, 780, 1040] // Цена за штуку 21780 тенге за куб м
+  },
+  "Пеноблок": {
+    sizes: [
+      [0.6, 0.2, 0.2],
+      [0.6, 0.25, 0.25],
+      [0.6, 0.2, 0.1]
+    ],
+    prices: [1140, 1800, 2280] // Цена за штуку 47500 тенге за куб м
+  },
+  "Полистиролбетон": {
+    sizes: [
+      [0.5, 0.3, 0.2],
+      [0.5, 0.25, 0.2],
+      [0.5, 0.3, 0.15]
+    ],
+    prices: [870, 720, 650] // Цена за штуку 29000 тенге за куб м
+  },
+  "Кирпич": {
+    sizes: [
+      [0.25, 0.12, 0.065],
+      [0.5, 0.25, 0.088],
+      [0.5, 0.3, 0.138]
+    ],
+    prices: [50, 80, 130] // Цена за штуку 
+  },
+  "Газосиликатные блоки": {
+    sizes: [
+      [0.6, 0.3, 0.25],
+      [0.6, 0.375, 0.25],
+      [0.6, 0.4, 0.25]
+    ],
+    prices: [760, 950, 1010] // Цена за штуку 17000 тенге за куб м
+  },
+};
+
+// Обновление интерфейса в зависимости от выбранного материала
 let material_dropdown = document.getElementsByClassName("material-dropdown")[0]
 material_dropdown.addEventListener("change", ()=>{
   let material_value = material_dropdown.value
@@ -143,25 +187,45 @@ material_dropdown.addEventListener("change", ()=>{
   }
 })
 
+// Расчет общего объема всех комнат
+function get_total_volume() {
+  let lengths = document.getElementsByClassName("length-input");
+  let widths = document.getElementsByClassName("width-input");
+  let heights = document.getElementsByClassName("height-input");
 
-function get_wall_area(){
-  // Получение площади стен.
-  let lengths = document.getElementsByClassName("length-input")
-  let widths = document.getElementsByClassName("width-input")
-  let heights = document.getElementsByClassName("height-input")
+  let totalVolume = 0;
 
-  let area_wall = 0
+  for (let i = 0; i < lengths.length; i++) {
+    let length = parseInt(lengths[i].value);
+    let width = parseInt(widths[i].value);
+    let height = parseInt(heights[i].value);
 
-  for(let i=0; lengths.length>i; i++){
-    let length = parseInt(lengths[i].value)
-    let width = parseInt(widths[i].value)
-    let height = parseInt(heights[i].value)
-    
-    area_wall += 2 * (length + width) * height
+    totalVolume += length * width * height;
   }
-  return area_wall
+
+  return totalVolume / 1000000; 
 }
 
+// Расчет общей площади стен всех комнат
+function get_wall_area() {
+  let lengths = document.getElementsByClassName("length-input");
+  let widths = document.getElementsByClassName("width-input");
+  let heights = document.getElementsByClassName("height-input");
+
+  let totalWallArea = 0;
+
+  for (let i = 0; i < lengths.length; i++) {
+    let length = parseInt(lengths[i].value) / 100; // Преобразование в метры
+    let width = parseInt(widths[i].value) / 100; 
+    let height = parseInt(heights[i].value) / 100; 
+
+    let perimeter = 2 * (length + width);
+    totalWallArea += perimeter * height; // Расчет площади стен в м квадрат
+  }
+  return totalWallArea;
+}
+
+// Проверка выбранного размера материала
 function checked_radio(){
   // Проверка, какой radio button выбран.
   let r = document.getElementsByName("size")
@@ -172,20 +236,46 @@ function checked_radio(){
   }
 }
 
-function get_quantity_materials(){
-  // Получение общего количества материала.
-  let area_wall = get_wall_area()
-  let material_value = material_dropdown.value
-  let radio_value = checked_radio()
-  let block_volume = sizes[material_value][radio_value].reduce((acc, rec) => acc * rec) / 1000000 // Перевод в кубические метры.
+// Расчет необходимого количества материалов для покрытия стен
+function get_quantity_materials() {
+  let wallArea = get_wall_area(); // Получаем площадь стен в м²
+  let materialValue = material_dropdown.value;
+  let radioValue = checked_radio();
+  let size = sizes[materialValue][radioValue];
+  let blockArea = (size[0]/1000) * (size[1]/1000); // Площадь одного блока в м²
 
-  let quantity = Math.ceil(area_wall / block_volume)
-  return quantity
+  let quantity = Math.ceil(wallArea / blockArea); // Необходимое количество блоков
+  return quantity;
 }
 
-document.getElementsByClassName("calc-btn")[0].addEventListener("click", ()=>{
-  let quantity_materials = get_quantity_materials()
-  document.getElementsByClassName("material-type-label")[0].innerHTML = `Материал: ${material_mapping[material_dropdown.value]}`
-  document.getElementsByClassName("material-amount-label")[0].innerHTML = `Количество: ${quantity_materials} штук`
-  
-})
+// Расчет общего веса всех необходимых материалов
+function calculate_material_weight(quantity) {
+  let material_value = material_dropdown.value;
+  let radio_value = checked_radio();
+  let weightPerItem = weight[material_value][radio_value].weightPerItem;
+
+  return quantity + weightPerItem; // Вес в килограммах
+}
+
+// Расчет стоимости всех необходимых материалов
+function calculate_material_cost(quantity) {
+  let material_type = material_mapping[material_dropdown.value];
+  let radio_value = checked_radio();
+  let pricePerItem = materialSizes[material_type].prices[radio_value];
+
+  return quantity * pricePerItem; // Стоимость в выбранной валюте
+}
+
+// Обработка клика по кнопке "Расчитать" и вывод результатов расчета
+document.getElementsByClassName("calc-btn")[0].addEventListener("click", () => {
+  let quantityMaterials = get_quantity_materials();
+  let totalVolume = get_total_volume();
+  let totalWeight = calculate_material_weight(quantityMaterials);
+  let totalCost = calculate_material_cost(quantityMaterials);
+
+  document.getElementsByClassName("material-type-label")[0].innerHTML = `Материал: ${material_mapping[material_dropdown.value]}`;
+  document.getElementsByClassName("material-amount-label")[0].innerHTML = `Количество: ${quantityMaterials} штук`;
+  document.getElementsByClassName("material-weight-label")[0].innerHTML = `Общий вес: ${totalWeight} кг`;
+  document.getElementsByClassName("bid-price-label")[0].innerHTML = `Общая стоимость: ${totalCost} тенге`;
+  document.getElementsByClassName("display-area")[0].innerHTML = `Площадь стен: ${get_wall_area().toFixed(2)} м²`;
+});
