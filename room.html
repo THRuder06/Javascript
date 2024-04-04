@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600|Ubuntu:400,400i,700|Raleway:800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./room.css">
+
+    <title>МАТЕРИАЛ.КАМ</title>
+</head>
+
+<body>
+  <div class="wrapper">
+      <h1 class="main-header">Расчет Нужного Материала</h1>
+      <div class="material-card">
+      <form>
+          <label class="dropdown-label" for="materials">Выберите Материал:</label>
+          <select class="material-dropdown" name="materials" id="materials" required>
+              <option selected disabled hidden>Выберите материал</option>
+              <option class="material-option" value="1">Газоблок</option>
+              <option class="material-option" value="2">Пеноблок</option>
+              <option class="material-option" value="3">Полистиролбетон</option>
+              <option class="material-option" value="4">Кирпич Одинарный</option>
+              <option class="material-option" value="5">Газосиликатные блоки</option>
+          </select>
+      </form>
+      </div>
+      <fieldset class="box-sizing-active">
+          <legend>Размеры:</legend>
+          <span class="required">(Обязательно!)</span>
+          <div class="box-sizing-form">
+              <input type="radio" id="size-value" name="size" value="0">
+              <label class="size-label" for="size-value"></label>
+              <input type="radio" id="size-value-1" name="size" value="1">
+              <label class="size-label" for="size-value-1"></label>
+              <input type="radio" id="size-value-2" name="size" value="2">
+              <label class="size-label" for="size-value-2"></label>
+          </div>
+      </fieldset>
+      <fieldset class="box-sizing-active2">
+        <legend>Вес:</legend>
+        <span class="required">(Обязательно!)</span>
+        <div class="box-sizing-form2">
+            <input type="radio" id="weight-value" name="weight" value="0">
+            <label class="weight-label" for="weight-value"></label>
+            <input type="radio" id="weight-value-1" name="weight" value="1">
+            <label class="weight-label" for="weight-value-1"></label>
+            <input type="radio" id="weight-value-2" name="weight" value="2">
+            <label class="weight-label" for="weight-value-2"></label>
+        </div>
+      </fieldset>
+      <div class="measurements-card">
+          <button class="add-area">Добавить Новую Комнату</button>
+          <div class="measurements">
+            <ul class="rooms-wrapper"></ul>
+          </div>
+          <button class="reset-button">Очистить</button>
+          <button class="calc-btn">Расчитать</button>
+      </div>
+      <div class="stats-wrapper">
+        <div class="card">
+            <p class="card-title">Общий Размер</p>
+            <p class="card-display display-area"></p>
+        </div>
+        <div class="card">
+            <p class="card-title">Сколько Нужно Материала </p>
+            <ul class="material-list">
+                <li class="material-item">
+                    <p class="material-type-label">Материал:</p>
+                    <p class="material-type-value"></p>
+                </li>
+                <li class="material-item">
+                    <p class="material-amount-label">Количество:</p>
+                    <p class="material-amount-value"></p>
+                </li>
+                <li class="material-item">
+                    <p class="material-weight-label">Вес:</p>
+                    <p class="material-weight-value"></p>
+                </li>
+                <li class="material-item">
+                    <p class="bid-price-label">Цена:</p>
+                    <p class="bid-price-value"></p>
+                </li>
+            </ul>
+        </div>
+    </div>
+  </div>
+  
+  <script src="./room.js"></script>
+</body>
+
+</html>
+
